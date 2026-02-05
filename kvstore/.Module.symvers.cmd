@@ -1,0 +1,1 @@
+savedcmd_/home/seb/coding/Operativsystem_5dv171/project/kvstore/Module.symvers :=  scripts/mod/modpost -M -m -a      -o /home/seb/coding/Operativsystem_5dv171/project/kvstore/Module.symvers -T /home/seb/coding/Operativsystem_5dv171/project/kvstore/modules.order -i Module.symvers -e 

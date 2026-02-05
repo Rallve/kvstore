@@ -1,0 +1,1 @@
+savedcmd_/home/seb/coding/Operativsystem_5dv171/project/kvstore/modules.order := {   echo /home/seb/coding/Operativsystem_5dv171/project/kvstore/kvstore.o; :; } > /home/seb/coding/Operativsystem_5dv171/project/kvstore/modules.order

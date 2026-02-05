@@ -1,0 +1,1 @@
+savedcmd_/home/seb/coding/Operativsystem_5dv171/project/kvstore/kvstore.ko := ld -r -m elf_x86_64 -z noexecstack --build-id=sha1  -T scripts/module.lds -o /home/seb/coding/Operativsystem_5dv171/project/kvstore/kvstore.ko /home/seb/coding/Operativsystem_5dv171/project/kvstore/kvstore.o /home/seb/coding/Operativsystem_5dv171/project/kvstore/kvstore.mod.o
