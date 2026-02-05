@@ -5,6 +5,12 @@
 
 #define PROCFS_MAX_SIZE 1024 
 
+/* The buffer used to store character for this module */
+static char procfs_buffer[PROCFS_MAX_SIZE];
+
+/* The size of the buffer, always 0 before overwriting */
+static unsigned long procfs_buffer_size = 0; 
+
 struct proc_dir_entry *Our_Proc_File;
 
 // Handling of processes reading from the proc file
@@ -29,11 +35,12 @@ static ssize_t kvstore_read(struct file *file, char __user *buffer, size_t buffe
 // Handling of processes writing to the proc file
 static ssize_t kvstore_write(struct file *file, const char __user *buffer, size_t len, loff_t *offset) 
 {
-    int procfs_buffer_size = len;
-    char procfs_buffer[PROCFS_MAX_SIZE];
+    procfs_buffer_size = len;
+
 
     if (procfs_buffer_size >= PROCFS_MAX_SIZE)  
     {
+        pr_info("Input data is too large, truncating to %d bytes\n", PROCFS_MAX_SIZE - 1);
         procfs_buffer_size = PROCFS_MAX_SIZE - 1;
     }
         
@@ -45,8 +52,38 @@ static ssize_t kvstore_write(struct file *file, const char __user *buffer, size_
 
     
 
-    pr_info("Received %zu bytes from the user\n", procfs_buffer_size);
-    pr_info("Data: %s\n", procfs_buffer);
+    //pr_info("Received %zu bytes from the user\n", procfs_buffer_size);
+    //pr_info("Data: %s\n", procfs_buffer);
+
+    // Extract the command from the input string so we can keep buffer intact for full message 
+    char *userString = kmalloc(procfs_buffer_size + 1, GFP_KERNEL);
+    strcpy(userString, procfs_buffer);
+    char* userCommand = strsep(&userString, " ");
+    kfree(userString);
+
+    pr_info("Command: %s\n", userCommand);
+    pr_info("Full string: %s\n", procfs_buffer);
+
+    if (strcmp(userCommand, "SET") == 0)
+    {
+        pr_info("SET command received\n");
+    } 
+    else if (strcmp(userCommand, "GET") == 0)
+    {
+        pr_info("GET command received\n");
+    } 
+    else if (strcmp(userCommand, "DEL") == 0)
+    {
+        pr_info("DEL command received\n");
+    } 
+    else
+    {
+        pr_info("Unknown command: %s\n", userCommand);
+    }
+    
+    
+
+
     
 
     return procfs_buffer_size;
