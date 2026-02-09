@@ -1,0 +1,17 @@
+Add and remove module:
+sudo insmod kvstore.ko
+sudo rmmod kvstore
+
+
+Check if module is loaded:
+lsmod | grep kvstore
+
+
+live log:
+sudo dmesg -w
+
+
+write to proc file: 
+echo "SET k v" | sudo tee /proc/kvstore
+or 
+echo "SET k v" > /proc/kvstore
