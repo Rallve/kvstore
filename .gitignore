@@ -10,3 +10,5 @@ modules.order
 
 # Build output directories
 .tmp_versions/
+
+commands
