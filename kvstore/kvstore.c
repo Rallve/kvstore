@@ -77,6 +77,8 @@ static struct kv_entry *kvstore_find(const char *key)
             pr_info("Found entry for key: %s\n", key);
             pr_info("Value: %s\n", entry->value);
             scnprintf(return_buffer, PROCFS_MAX_SIZE, "FOUND %s=%s\n", key, entry->value);
+
+            spin_unlock(&bucket_locks[bucket]);
             return entry;
         }            
     }
@@ -162,6 +164,8 @@ static struct kv_entry *kvstore_insert(const char *key, const char *value)
             scnprintf(return_buffer, PROCFS_MAX_SIZE, "UPDATED %s=%s\n", key, value);
             kfree(entry->value);
             entry->value = kstrdup(value, GFP_KERNEL);
+
+            spin_unlock(&bucket_locks[bucket]);
             return entry;
         }            
     }
@@ -170,6 +174,7 @@ static struct kv_entry *kvstore_insert(const char *key, const char *value)
     entry = kmalloc(sizeof(struct kv_entry), GFP_KERNEL);
     if (!entry) {
         pr_err("Failed to allocate memory for new kv_entry\n");
+        spin_unlock(&bucket_locks[bucket]);
         return NULL;
     }
     entry->key = kstrdup(key, GFP_KERNEL);
