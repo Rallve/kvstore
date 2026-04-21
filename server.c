@@ -4,16 +4,38 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 
-void insert(const char *key, const char *value) {
+char *insert(const char *key, const char *value) {
+	FILE *fp = fopen("/proc/kvstore", "r+");
+	fprintf(fp, "SET %s %s\n", key, value);
 
+	char buffer[1024];
+	fgets(buffer, sizeof(buffer), fp);
+
+	fclose(fp);
+	return strdup(buffer);
 }
 
-void delete(const char *key) {
+char *delete(const char *key) {
+	FILE *fp = fopen("/proc/kvstore", "r+");
+	fprintf(fp, "DEL %s\n", key);
 
+	char buffer[1024];
+	fgets(buffer, sizeof(buffer), fp);
+
+	fclose(fp);
+	return strdup(buffer);
 }
 
-void lookup(const char *key) {
+char *lookup(const char *key) {
+	FILE *fp = fopen("/proc/kvstore", "r+");
+	fprintf(fp, "GET %s\n", key);
 
+	char buffer[1024];
+	fgets(buffer, sizeof(buffer), fp);
+	printf("Value: %s\n", buffer);
+
+	fclose(fp);
+	return strdup(buffer);
 }
 
 int main(int argc, char *argv[]) {
@@ -33,9 +55,8 @@ int main(int argc, char *argv[]) {
 
 	bind(server_socket, (struct sockaddr *)&server_addr, sizeof(server_addr));
 
+	listen(server_socket, 5);
 	while (1) {
-		listen(server_socket, 5);
-
 		int client_socket = accept(server_socket, NULL, NULL);
 		printf("Client connected\n");
 
@@ -46,21 +67,24 @@ int main(int argc, char *argv[]) {
 		char *operation;
 		char *key;
 		char *value;
+		char *result;
 
 		operation = strtok(buffer, " ");
 		key = strtok(NULL, " ");
 		value = strtok(NULL, " ");
 
 		if (strcmp(operation, "insert") == 0) {
-			insert(key, value);
+			result = insert(key, value);
 		} else if (strcmp(operation, "delete") == 0) {
-			delete(key);
+			result = delete(key);
 		} else if (strcmp(operation, "lookup") == 0) {
-			lookup(key);
+			result = lookup(key);
 		} else {
 			printf("Unknown operation: %s\n", operation);
+			result = "ERROR: Unknown operation\n";
 			// Might improve this later
 		}
+		send(client_socket, result, strlen(result) + 1, 0);
 	}
 
 	return 0;
