@@ -3,10 +3,11 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
-
+#include <arpa/inet.h>
 
 int main(int argc, char *argv[]) {
 	int port = 8088;
+	char address[16] = "0.0.0.0"; // TODO: Make this configurable
 	char message[1024];
 	int offset = 0;
 
@@ -16,6 +17,7 @@ int main(int argc, char *argv[]) {
 		offset = 1;
 	}
 
+	// ToLowerCase
 	if (strcmp(argv[1 + offset], "insert") == 0) {
 		snprintf(message, sizeof(message), "%s %s %s", argv[1 + offset], argv[2 + offset], argv[3 + offset]);
 	} else {
@@ -26,8 +28,8 @@ int main(int argc, char *argv[]) {
 
 	struct sockaddr_in server_addr;
 	server_addr.sin_family = AF_INET;
-	server_addr.sin_addr.s_addr = INADDR_ANY;
 	server_addr.sin_port = htons(port);
+	inet_pton(AF_INET, address, &server_addr.sin_addr);
 
 	int status = connect(client_socket, (struct sockaddr *)&server_addr, sizeof(server_addr));
 
@@ -35,9 +37,11 @@ int main(int argc, char *argv[]) {
 		perror("Connection failed");
 		return 1;
 	}
-	printf("Connected to server\n");
 
-	send(client_socket, message, strlen(message) + 1, 0);
+	send(client_socket, message, sizeof(message), 0);
+
+	recv(client_socket, message, sizeof(message), 0);
+	printf("%s\n", message);
 
 	return 0;
 }
