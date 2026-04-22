@@ -4,6 +4,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <unistd.h>
 
 int main(int argc, char *argv[]) {
 	int port = 8088;
@@ -38,11 +39,34 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
-	send(client_socket, message, sizeof(message), 0);
+	char username[256];
+	char password[256];
 
-	recv(client_socket, message, sizeof(message), 0);
-	printf("%s\n", message);
+	printf("Enter username: ");
+	scanf("%255s", username);
+	printf("Enter password: ");
+	scanf("%255s", password);
+	
+	char credentials[512];
+	snprintf(credentials, sizeof(credentials), "%s %s", username, password);
+	send(client_socket, credentials, strlen(credentials) + 1, 0);
 
+	char response[2];
+	recv(client_socket, response, sizeof(response), 0);
+	if (atoi(response) != 0) {
+		printf("Authentication failed\n");
+		close(client_socket);
+		return 1;
+	}
+	printf("Authenticated\n");
+
+	send(client_socket, message, strlen(message) + 1, 0);
+
+	char result[1024];
+	recv(client_socket, result, sizeof(result), 0);
+	printf("%s\n", result);
+
+	close(client_socket);
 	return 0;
 }
 
