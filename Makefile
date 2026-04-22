@@ -4,7 +4,7 @@ CFLAGS=-Wall -g
 all: server client
 
 server: server.c
-	$(CC) $(CFLAGS) -o server server.c
+	$(CC) -o server server.c $(CFLAGS) -lpthread -lpam
 
 client: client.c
 	$(CC) $(CFLAGS) -o client client.c
