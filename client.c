@@ -7,23 +7,17 @@
 
 int main(int argc, char *argv[]) {
 	int port = 8088;
-	char address[16] = "0.0.0.0"; // TODO: Make this configurable
-	char message[1024];
-	int offset = 0;
+	char *address = "0.0.0.0"; // TODO: Make this configurable
 
-	int temp = atoi(argv[1]);
-	if (temp != 0) {
-		port = temp;
-		offset = 1;
+	if (argc == 2) {
+		port = atoi(argv[1]);
+	} else if (argc == 3) {
+		port = atoi(argv[1]);
+		address = argv[2];
+	} else if (argc > 3) {
+		perror("Usage: ./client [port] [address]");
 	}
 
-	// ToLowerCase
-	if (strcmp(argv[1 + offset], "insert") == 0) {
-		snprintf(message, sizeof(message), "%s %s %s", argv[1 + offset], argv[2 + offset], argv[3 + offset]);
-	} else {
-		snprintf(message, sizeof(message), "%s %s", argv[1 + offset], argv[2 + offset]);
-	}
-	
 	int client_socket = socket(AF_INET, SOCK_STREAM, 0);
 
 	struct sockaddr_in server_addr;
@@ -37,11 +31,17 @@ int main(int argc, char *argv[]) {
 		perror("Connection failed");
 		return 1;
 	}
+	printf("Connected to server. Enter an operation:\n");
 
-	send(client_socket, message, sizeof(message), 0);
+	char message[1024];
 
-	recv(client_socket, message, sizeof(message), 0);
-	printf("%s\n", message);
+	while (1) {
+		fgets(message, sizeof(message), stdin);
+		send(client_socket, message, strlen(message) + 1, 0);
+
+		recv(client_socket, message, sizeof(message), 0);
+		printf("%s\n", message);
+	}
 
 	return 0;
 }
