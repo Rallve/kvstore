@@ -66,7 +66,11 @@ char *delete(const char *key) {
 	fprintf(fp, "DEL %s\n", key);
 
 	char buffer[1024];
-	fgets(buffer, sizeof(buffer), fp);
+	if (fgets(buffer, sizeof(buffer), fp) == NULL) {
+		fclose(fp);
+		return strdup("ERROR: Key could not be found\n");
+	}
+	//fgets(buffer, sizeof(buffer), fp);
 
 	fclose(fp);
 	return strdup(buffer);
@@ -81,7 +85,12 @@ char *lookup(const char *key) {
 	fprintf(fp, "GET %s\n", key);
 
 	char buffer[1024];
-	fgets(buffer, sizeof(buffer), fp);
+	if (fgets(buffer, sizeof(buffer), fp) == NULL) {
+		fclose(fp);
+		return strdup("ERROR: Key could not be found\n");
+	}
+	//fgets(buffer, sizeof(buffer), fp);
+
 	printf("Value: %s\n", buffer);
 
 	fclose(fp);
@@ -142,7 +151,7 @@ void *handle_client(void *arg) {
 		result = lookup(key);
 	} else {
 		printf("Unknown operation: %s\n", operation);
-		result = "ERROR: Unknown operation\n";
+		result = strdup("ERROR: Unknown operation\n");
 	}
 
 	send(client_socket, result, strlen(result) + 1, 0);
@@ -158,7 +167,6 @@ int main(int argc, char *argv[]) {
 	if (argc > 1) {
 		port = atoi(argv[1]);
 	}
-	printf("Server listening on port %d\n", port);
 
 	int server_socket = socket(AF_INET, SOCK_STREAM, 0);
 	if (server_socket < 0) {
@@ -182,6 +190,8 @@ int main(int argc, char *argv[]) {
 		close(server_socket);
 		return 1;
 	}
+
+	printf("Server listening on port %d\n", port);
 
 	// Prevent binding errors when quickly restarting the server during development
 	int val = 1;
