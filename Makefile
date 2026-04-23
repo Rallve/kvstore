@@ -1,7 +1,7 @@
 CC=gcc
 CFLAGS=-Wall -g
 
-all: server client
+all: server client save
 
 server: server.c
 	$(CC) -o server server.c $(CFLAGS) -lpthread -lpam
@@ -9,8 +9,8 @@ server: server.c
 client: client.c
 	$(CC) $(CFLAGS) -o client client.c
 
-pam-test: pam-test.c
-	$(CC) $(CFLAGS) -o pam-test pam-test.c -lpam -lpam_misc
+save: kvstore_io.c
+	$(CC) $(CFLAGS) -o kvstore_io kvstore_io.c
 
 clean:
-	rm -f server client pam-test
+	rm -f server client kvstore_io
