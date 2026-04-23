@@ -123,7 +123,7 @@ static void kvstore_delete(const char *key)
             kfree(entry->key);
             kfree(entry->value);
             kfree(entry);
-
+            return;
         } 
     }
     pr_info("Key not found for deletion: %s\n", key);
