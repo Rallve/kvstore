@@ -75,6 +75,8 @@ static struct kv_entry *kvstore_find(const char *key)
             return entry;
         }            
     }
+    scnprintf(return_buffer, PROCFS_MAX_SIZE, "ERROR: Key not found\n");
+    pr_info("Key not found: %s\n", key);
     return NULL;
 }
 
@@ -123,12 +125,9 @@ static void kvstore_delete(const char *key)
             kfree(entry);
 
         } 
-        else
-        {
-            pr_info("Key not found for deletion: %s\n", key);
-        }
     }
-
+    pr_info("Key not found for deletion: %s\n", key);
+    scnprintf(return_buffer, PROCFS_MAX_SIZE, "ERROR: Key not found\n");
     return;
 }
 
