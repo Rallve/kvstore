@@ -180,7 +180,7 @@ static ssize_t kvstore_read(struct file *file, char __user *buffer, size_t buffe
             return -EFAULT;
         }
         *offset += len;
-        pr_info("we succeeded\n");
+        pr_info("Success\n");
         return len;
     }
 }
