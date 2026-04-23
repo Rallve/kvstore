@@ -6,10 +6,16 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
+// Define constants here
+#define DEFAULT_PORT 8088
+#define MESSAGE_SIZE 1024
+#define USERNAME_SIZE 256
+#define PASSWORD_SIZE 256
+
 int main(int argc, char *argv[]) {
-	int port = 8088;
+	int port = DEFAULT_PORT;
 	char address[16] = "0.0.0.0"; // TODO: Make this configurable
-	char message[1024];
+	char message[MESSAGE_SIZE];
 	int offset = 0;
 
 	int temp = atoi(argv[1]);
@@ -18,6 +24,8 @@ int main(int argc, char *argv[]) {
 		offset = 1;
 	}
 
+	// REMEMBER: Prevent keys/values containing '=' to avoid breaking parsing.
+	// Also, add better parsing of input arguments to allow for the "ALL" command.
 	// ToLowerCase
 	if (strcmp(argv[1 + offset], "insert") == 0) {
 		snprintf(message, sizeof(message), "%s %s %s", argv[1 + offset], argv[2 + offset], argv[3 + offset]);
@@ -39,15 +47,15 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
-	char username[256];
-	char password[256];
+	char username[USERNAME_SIZE];
+	char password[PASSWORD_SIZE];
 
 	printf("Enter username: ");
 	scanf("%255s", username);
 	printf("Enter password: ");
 	scanf("%255s", password);
 	
-	char credentials[512];
+	char credentials[USERNAME_SIZE + PASSWORD_SIZE];
 	snprintf(credentials, sizeof(credentials), "%s %s", username, password);
 	send(client_socket, credentials, strlen(credentials) + 1, 0);
 
@@ -62,7 +70,7 @@ int main(int argc, char *argv[]) {
 
 	send(client_socket, message, strlen(message) + 1, 0);
 
-	char result[1024];
+	char result[MESSAGE_SIZE];
 	recv(client_socket, result, sizeof(result), 0);
 	printf("%s\n", result);
 
