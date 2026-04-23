@@ -97,43 +97,24 @@ char *lookup(const char *key) {
 	return strdup(buffer);
 }
 
-void *handle_client(void *arg) {
-	int client_socket = *(int *)arg;
-
+int authenticate_client(int client_socket) {
 	char buffer[1024];
 	int bytes_received = recv(client_socket, buffer, sizeof(buffer) - 1, 0);
 	if (bytes_received <= 0) {
-		close(client_socket);
-		return NULL;
+		return 0;
 	}
 	buffer[bytes_received] = '\0';
 
 	char *username = strtok(buffer, " ");
 	char *password = strtok(NULL, " ");
 	if (!username || !password) {
-		send(client_socket, "1", 2, 0);
-		close(client_socket);
-		return NULL;
+		return 0;
 	}
 
-	if (authenticate(username, password)) {
-		printf("Authenticated user: %s\n", username);
-		send(client_socket, "0", 2, 0);
-	} else {
-		printf("Authentication failed for user: %s\n", username);
-		send(client_socket, "1", 2, 0);
-		close(client_socket);
-		return NULL;
-	}
+	return authenticate(username, password);
+}
 
-	bytes_received = recv(client_socket, buffer, sizeof(buffer), 0);
-	if (bytes_received <= 0) {
-		close(client_socket);
-		return NULL;
-	}
-	buffer[bytes_received] = '\0';
-	printf("Received: %s\n", buffer);
-
+char *execute_operation(char buffer[1024]) {
 	char *operation;
 	char *key;
 	char *value;
@@ -154,9 +135,43 @@ void *handle_client(void *arg) {
 		result = strdup("ERROR: Unknown operation\n");
 	}
 
-	send(client_socket, result, strlen(result) + 1, 0);
+	return result;
+}
 
-	free(result);
+void *handle_client(void *arg) {
+	int client_socket = *(int *)arg;
+	free(arg);
+
+	if (!authenticate_client(client_socket)) {
+		printf("Authentication failed\n");
+		send(client_socket, "1", 2, 0);
+		close(client_socket);
+		return NULL;
+	}
+	printf("Authentication successful\n");
+	send(client_socket, "0", 2, 0);
+	
+	while (1) {
+		char buffer[1024];
+		int bytes_received = recv(client_socket, buffer, sizeof(buffer), 0);
+
+		if (bytes_received <= 0) {
+			break;
+		}
+		buffer[bytes_received] = '\0';
+		printf("Received: %s\n", buffer);
+
+		if (strcmp(buffer, "exit") == 0) {
+			printf("Client requested exit\n");
+			break;
+		}
+
+		char *result = execute_operation(buffer);
+
+		send(client_socket, result, strlen(result) + 1, 0);
+		free(result);
+	}
+	
 	close(client_socket);
 	return NULL;
 }
@@ -201,8 +216,12 @@ int main(int argc, char *argv[]) {
 		int client_socket = accept(server_socket, NULL, NULL);
 		printf("Client connected\n");
 
+		int *client_ptr = malloc(sizeof(int));
+		*client_ptr = client_socket;
+		
 		pthread_t thread_id;
-		pthread_create(&thread_id, NULL, handle_client, (void *)&client_socket);
+		pthread_create(&thread_id, NULL, handle_client, (void *)client_ptr);
+		pthread_detach(thread_id);
 	}
 
 	return 0;
