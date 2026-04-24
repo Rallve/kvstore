@@ -325,4 +325,5 @@ module_exit(cleanup_kvstore);
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Sebastian");
+MODULE_AUTHOR("Lucas");
 MODULE_DESCRIPTION("A simple key-value store kernel module.");
