@@ -13,7 +13,7 @@
 
 int main(int argc, char *argv[]) {
 	int port = DEFAULT_PORT;
-	char address[16] = "0.0.0.0"; // TODO: Make this configurable
+	char address[16] = "127.0.0.1";
 
 	if (argc > 1) {
 		int temp = atoi(argv[1]);
@@ -21,9 +21,13 @@ int main(int argc, char *argv[]) {
 			port = temp;
 		}
 	}
+	if (argc > 2) {
+		strncpy(address, argv[2], sizeof(address) - 1);
+		address[sizeof(address) - 1] = '\0';
+	}
 
-	// TODO: Prevent keys/values containing '=' to avoid breaking parsing.
-	// Also, add better parsing of input arguments to allow for the "ALL" command.
+	// TODO:
+	// Add better parsing of input arguments to allow for the "ALL" command.
 	// Operations ToLowerCase
 	
 	int client_socket = socket(AF_INET, SOCK_STREAM, 0);
