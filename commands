@@ -11,7 +11,7 @@ live log:
 sudo dmesg -w
 
 
-write to proc file: 
+write directly to proc file: 
 echo "SET k v" | sudo tee /proc/kvstore
 or 
 echo "SET k v" > /proc/kvstore
